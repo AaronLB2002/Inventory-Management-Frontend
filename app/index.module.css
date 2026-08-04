@@ -1,0 +1,21 @@
+.hero {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg {
+  object-fit: cover;
+  filter: blur(2px);
+  transform: scale(1.05);
+  z-index: -1;
+}
+
+.overlay {
+  color: white;
+  text-align: center;
+}
