@@ -1,15 +1,39 @@
-import React from "react";
+"use client";
+
 import Image from "next/image";
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { Separator } from "../../components/ui/separator";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-interface User {
-  email: string;
-  password: string;
-}
+import { useForm } from "react-hook-form";
+import { SignInForm } from "./types";
+import { signIn } from "@/api/auth";
+
 const SignInPage = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignInForm>();
+  const router = useRouter();
+
+  async function handleSignIn(data: SignInForm) {
+    try {
+      const response = await signIn(data);
+
+      //do some navigation to dash
+      //and toast
+
+      if (response.ok) {
+        router.push("/dashboard");
+      }
+
+      console.log(await response.json());
+    } catch (error) {}
+  }
+
   return (
     <div className="flex h-screen md:overflow-hidden animate-in fade-in duration-500">
       <div className="w-[65%] p-3 bg-gray-100">
@@ -29,30 +53,38 @@ const SignInPage = () => {
         <p className="text-center ">
           Keep your inventory organized and your business running smoothly.
         </p>
-        <Input
-          type="text"
-          className="p-5 mt-5"
-          placeholder="Email Address"
-          name="email"
-        />
-        <Input
-          type="password"
-          className="p-5"
-          placeholder="Password"
-          name="password"
-        />
 
-        <div className="flex w-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            {/* TODO: useshadcn comp */}
-            <input type="checkbox" id="remember" />
-            <label htmlFor="remember">Remember Me</label>
+        <form
+          onSubmit={handleSubmit(handleSignIn)}
+          className="mt-5 w-full flex flex-col gap-y-2 "
+        >
+          <Input
+            type="text"
+            className="p-5"
+            placeholder="Email Address"
+            {...register("email")}
+          />
+          <Input
+            type="password"
+            className="p-5"
+            placeholder="Password"
+            {...register("password")}
+          />
+
+          <div className="flex w-full items-center justify-between">
+            <div className="flex items-center gap-2">
+              {/* TODO: useshadcn comp */}
+              <input type="checkbox" id="remember" />
+              <label htmlFor="remember">Remember Me</label>
+            </div>
+
+            <Link href="/forget-password">Forgot Password?</Link>
           </div>
 
-          <Link href="/forget-password">Forgot Password?</Link>
-        </div>
-
-        <Button className="w-full p-5 mt-5 cursor-pointer">Sign In</Button>
+          <Button className="w-full p-5 mt-5 cursor-pointer" type="submit">
+            Sign In
+          </Button>
+        </form>
 
         <div className="flex items-center w-full px-10 gap-5">
           <div className="flex-1">
